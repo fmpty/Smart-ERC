@@ -1,0 +1,10 @@
+# eprj3 协议写出恒为 LF；避免 Windows checkout 时变成 CRLF
+*.eprj3 text eol=lf
+*.epcb2 text eol=lf
+*.esch2 text eol=lf
+*.epan2 text eol=lf
+*.ecfg text eol=lf
+*.evar text eol=lf
+*.md text eol=lf
+*.py text eol=lf
+*.svg text eol=lf
