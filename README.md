@@ -1,6 +1,7 @@
 # Smart-ERC：基于嘉立创EDA CLI 的 AI 电气规则审查与修复 Agent
 
-> AI Agent 赛道（Agent / Skill / Workflow） · 已验证的全球模型厂商：DeepSeek
+> `#嘉立创EDA AI生态热身赛` · AI Agent 赛道（Agent / Skill / Workflow）
+> 已实测通过的模型厂商：腾讯 Hunyuan Hy（WorkBuddy Agent 宿主接入）
 
 在硬件开发中，新手工程师或小团队常因忽略「隐性」设计规则（去耦电容布局距离、电源走线载流能力、
 晶振下方禁止走线等）导致首板失败。传统 EDA 的 DRC 只覆盖物理间距，无法理解电气意图。
@@ -17,8 +18,12 @@ Smart-ERC 用 **AI Agent + 嘉立创EDA专业版 CLI** 填补这段空白：
 - 嘉立创EDA专业版**桌面客户端** v4.1.70+（本项目验证于 `JLCEDA Pro 4.1.128.eafc08c8`），
   浏览器/在线版不支持会话与桥接；CLI 内置于客户端，国内版命令为 `lceda-pro`。
 - Python 3.9+；**零第三方依赖**（规则解析、eprj3 读写、报告生成均为标准库）。
-- 可选：设置 `DEEPSEEK_API_KEY` 启用 DeepSeek 规则解析；不设置时自动使用内置中文解析器，
-  3 个验收案例结论完全一致。
+- 模型通道（三选一，均产出同一 Rule，不影响 3 个验收案例结论）：
+  - **host（已实测）**：Agent 宿主模型 WorkBuddy / 腾讯 Hunyuan Hy 按 `agent/SKILL.md` 翻译规则，
+    用 `--rule-json` 送入；运行记录见 `docs/模型验证记录.md`。
+  - **deepseek（可选，未实测）**：设置 `DEEPSEEK_API_KEY` 启用 `deepseek-chat` 云端 API 通道；
+    本机未配置密钥，故**不列为通过验证的厂商**。
+  - **builtin**：内置中文解析器，零依赖、离线与 CI 兜底。
 
 ```bash
 # 0) 确认 CLI 可用
@@ -43,6 +48,11 @@ python scripts/run_all.py --no-cli
 # 5) 只解析规则 / 只校验工程源码
 python -m smart_erc parse-rule --rule "检查晶振下方禁止走线，禁布区 5mm"
 python -m smart_erc validate --file testcases/tc3_crystal_keepout/pcb/TC3_CrystalKeepout.epcb2
+
+# 6) Agent 宿主模型通道实测（规则 JSON 由宿主模型按 SKILL.md 输出）
+python -m smart_erc run --project testcases/tc1_decoupling --case tc1_decoupling \
+  --rule "检查所有去耦电容是否在芯片电源引脚 5mm 范围内" \
+  --rule-json docs/model-samples/tc1.json --out reports/host_model/tc1_decoupling
 ```
 
 `--cli <完整路径>` 可指定 CLI；也可用环境变量 `LCEDA_CLI`。
@@ -73,7 +83,7 @@ Smart-ERC/
 │   ├── eda_cli.py                  # 嘉立创EDA CLI 适配层（doctor/open/invoke/validate/close）
 │   ├── eprj3.py                    # eprj3 记录流解析与改写（V3 最终一致性语义）
 │   ├── model.py                    # 器件/焊盘/网表/走线/板框 → 电气设计模型
-│   ├── rules.py                    # 自然语言 → 结构化规则（DeepSeek + 内置解析器）
+│   ├── rules.py                    # 自然语言 → 结构化规则（宿主模型 / DeepSeek 可选 / 内置解析器）
 │   ├── checker.py                  # 3 类电气规则审查
 │   ├── fixer.py                    # 修复指令生成与执行
 │   ├── report.py                   # 修复前后对比报告
@@ -89,9 +99,15 @@ Smart-ERC/
 │   ├── SUMMARY.md
 │   ├── tc1_decoupling/  … before.svg / after.svg / report.md / *.json / fixed/
 │   ├── tc2_power_width/ …
-│   └── tc3_crystal_keepout/ …
+│   ├── tc3_crystal_keepout/ …
+│   └── host_model/                 # 宿主模型通道实测：3 案例报告 + run_log.txt 原始输出
 └── docs/
-    ├── 立项目标完成情况简述.md      # 提交表单用文本
+    ├── 立项目标完成情况简述.md      # 提交表单用文本（≤2000 字）
+    ├── 目标验收表.md               # ★ 目标验收表（开源交付要求）
+    ├── CLI验证记录.md              # ★ 测试 CLI 验证记录（参赛流程第 1 步）
+    ├── 模型验证记录.md             # ★ 模型厂商实测运行记录（模型名/版本/样例/预期/命令）
+    ├── 演示视频脚本.md             # 录屏分镜与口播稿
+    ├── model-samples/              # 宿主模型输出的结构化规则 JSON（3 个测试样例）
     └── format-ref/                 # 从 lceda-pro doc format 导出的字段定义
 ```
 
@@ -106,7 +122,7 @@ Smart-ERC/
 
 | 步骤 | 实现 | 用到的官方 CLI / API |
 |---|---|---|
-| 1 规则解析 | DeepSeek `deepseek-chat` 或内置中文解析器 | — |
+| 1 规则解析 | Agent 宿主模型（腾讯 Hunyuan Hy，`--rule-json`）/ 可选 DeepSeek `deepseek-chat` / 内置中文解析器 | — |
 | 2 工程解析 | 解析 `.eprj3` 的 `.epcb2` 记录流 | `lceda-pro doc format`（字段定义来源） |
 | 3 规则审查 | 距离 / 线宽 / 禁布区相交计算 | — |
 | 4 修复指令 | 自然语言 + 结构化 JSON，可人工审阅 | — |
@@ -145,7 +161,21 @@ TC1/TC2 修复前 DRC 是 0 项；TC3 修复前 DRC 只有 1 类 `Connection Err
 - 测试工程是为验收构造的**最小可复现工程**（不含完整符号/封装库文件），足够表达网表与布局语义；
   接入真实工程时，焊盘几何可由 `eda.pcb_PrimitiveComponent.getState_Pad()` 等 API 补齐。
 - 修复只做确定性最小改动；需要重新布线的场景输出绕行建议，不擅自大改布局。
-- DeepSeek 为可插拔通道（已验证厂商），无 API key 时内置解析器保证 CI 与离线复现。
+- DeepSeek 为**可选但未实测**的云端 API 通道，不宣称通过验证；已实测通过的是腾讯 Hunyuan Hy
+  （WorkBuddy Agent 宿主接入），详见 `docs/模型验证记录.md`。无密钥时内置解析器保证 CI 与离线复现。
+- 项目演示视频需按 `docs/演示视频脚本.md` 录制发布，视频话题/简介须完整保留
+  `#嘉立创EDA AI生态热身赛`。
+
+## 合规与验证材料
+
+| 赛事要求 | 本仓库对应材料 |
+|---|---|
+| 测试 CLI（报名前必做） | `docs/CLI验证记录.md`（`doctor` 原始输出 + 端到端命令链） |
+| 中文 README + 目标验收表 | 本文件、`docs/目标验收表.md` |
+| 至少 3 个可运行测试案例 + 复现命令 | `testcases/`、`scripts/run_all.py`、本文件快速开始 |
+| 至少验证一家模型厂商，附模型名/版本/样例/预期/命令 | `docs/模型验证记录.md`、`docs/model-samples/`、`reports/host_model/run_log.txt` |
+| 统一参赛话题 | 本文件顶部 `#嘉立创EDA AI生态热身赛`（视频话题/简介同样须保留） |
+| 立项目标完成情况简述 | `docs/立项目标完成情况简述.md` |
 
 ## 许可
 
