@@ -1,12 +1,14 @@
 # -*- coding: utf-8 -*-
 """自然语言规则 → 结构化规则。
 
-双通道：
-  1) 已验证的全球模型厂商 DeepSeek（设置 DEEPSEEK_API_KEY 即启用），
-     让模型把任意措辞的规则翻译成结构化 JSON；
-  2) 内置中文解析器（零依赖、离线可用），负责兜底与 CI 复现。
+三通道（对应赛事「通过云端 API、Agent 宿主或本地模型接入」）：
+  1) host：Agent 宿主模型（WorkBuddy / Tencent Hunyuan Hy）按 agent/SKILL.md
+     把规则翻译成结构化 JSON，由 `--rule-json` 送入；**已实测**，见 docs/模型验证记录.md；
+  2) deepseek：可选云端 API 通道（设置 DEEPSEEK_API_KEY 即启用）；
+     本仓库**未实测**，不宣称通过验证；
+  3) builtin：内置中文解析器（零依赖、离线可用），负责兜底与 CI 复现。
 
-两通道产出同一个 Rule 对象，因此「有没有 API key」不影响 3 个验收案例的结论。
+三通道产出同一个 Rule 对象，因此「用哪条模型通道」不影响 3 个验收案例的结论。
 """
 from __future__ import annotations
 
@@ -42,7 +44,7 @@ class Rule:
     id: str
     desc: str
     params: dict = field(default_factory=dict)
-    source: str = "builtin"          # builtin | deepseek
+    source: str = "builtin"          # builtin | deepseek | host
     raw: str = ""
 
     def to_json(self) -> str:
@@ -125,22 +127,42 @@ def deepseek_parse(text: str) -> Rule | None:
         content = body["choices"][0]["message"]["content"].strip()
         content = re.sub(r"^```(?:json)?|```$", "", content, flags=re.M).strip()
         d = json.loads(content)
-        rid = d.get("id")
-        if rid not in RULE_SPEC:
-            return None
-        params = dict(RULE_SPEC[rid]["params"])
-        params.update(d.get("params") or {})
-        # 单位补齐
-        if rid == "decoupling_distance":
-            params.setdefault("max_distance_mil",
-                              float(params.get("max_distance_mm", 5)) * MIL_PER_MM)
-        if rid == "crystal_keepout":
-            params.setdefault("keepout_mil", float(params.get("keepout_mm", 5)) * MIL_PER_MM)
-        return Rule(rid, d.get("desc") or RULE_SPEC[rid]["desc"], params, "deepseek", text)
+        return rule_from_json(d, source="deepseek", raw=text)
     except Exception:
         return None
 
 
+def rule_from_json(d: dict, source: str = "host", raw: str = "") -> Rule | None:
+    """把模型（宿主 / 云端 API）输出的结构化 JSON 转成 Rule，并补齐单位。"""
+    if not isinstance(d, dict):
+        return None
+    rid = d.get("id")
+    if rid not in RULE_SPEC:
+        return None
+    spec = RULE_SPEC[rid]
+    params = dict(spec["params"])
+    params.update(d.get("params") or {})
+    if rid == "decoupling_distance":
+        params.setdefault("max_distance_mil",
+                          float(params.get("max_distance_mm", 5)) * MIL_PER_MM)
+    if rid == "crystal_keepout":
+        params.setdefault("keepout_mil", float(params.get("keepout_mm", 5)) * MIL_PER_MM)
+    return Rule(rid, d.get("desc") or spec["desc"], params, source, raw)
+
+
+def host_parse(payload, raw: str = "") -> Rule | None:
+    """Agent 宿主模型通道：payload 为模型输出的 JSON 对象（或 JSON 字符串）。"""
+    if isinstance(payload, str):
+        try:
+            payload = json.loads(payload)
+        except ValueError:
+            return None
+    return rule_from_json(payload, source="host", raw=raw)
+
+
 def parse_rule(text: str) -> Rule:
-    """优先 DeepSeek，失败或离线时回退内置解析器。"""
+    """优先 DeepSeek（可选、未实测），失败或离线时回退内置解析器。
+
+    宿主模型通道由 CLI 的 `--rule-json` 显式指定，不在这里隐式调用。
+    """
     return deepseek_parse(text) or builtin_parse(text)

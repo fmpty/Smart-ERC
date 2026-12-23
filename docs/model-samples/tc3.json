@@ -1,0 +1,8 @@
+{
+  "id": "crystal_keepout",
+  "desc": "晶振下方 5mm 禁布区内禁止信号走线穿过",
+  "params": {
+    "keepout_mm": 5.0,
+    "keepout_mil": 196.9
+  }
+}

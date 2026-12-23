@@ -1,0 +1,8 @@
+{
+  "id": "decoupling_distance",
+  "desc": "去耦电容到芯片电源引脚的距离不得超过 5mm",
+  "params": {
+    "max_distance_mm": 5.0,
+    "max_distance_mil": 196.85
+  }
+}

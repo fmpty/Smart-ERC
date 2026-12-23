@@ -28,9 +28,13 @@ description: 基于嘉立创EDA专业版 CLI 的 AI 电气规则审查与修复 
 ## 工作流（6 步）
 
 1. **规则解析**：把自然语言规则转成结构化 Rule（`decoupling_distance` /
-   `power_trace_width` / `crystal_keepout`）。设置了 `DEEPSEEK_API_KEY` 时先由
-   DeepSeek（`deepseek-chat`）翻译，失败或离线时回退内置中文解析器 —— 两条通道产出同一 Rule，
-   保证验收案例可复现。
+   `power_trace_width` / `crystal_keepout`），参数约定见文末「规则与阈值」。三条通道产出同一 Rule：
+   - **host（已实测）**：由 Agent 宿主模型（WorkBuddy / 腾讯 Hunyuan Hy）按本 Skill 翻译为
+     结构化 JSON，用 `python -m smart_erc run --rule-json <样例.json>` 送入，报告的
+     `规则解析来源` 为 `host`，见 `docs/模型验证记录.md` 与 `docs/model-samples/`；
+   - **deepseek（可选、未实测）**：设置 `DEEPSEEK_API_KEY` 时由 `deepseek-chat` 云端 API 翻译；
+   - **builtin**：内置中文解析器兜底，零依赖、离线与 CI 可用。
+   指定 `--rule-json` 后不会静默回退到内置解析器，便于核验模型是否真的参与执行。
 2. **工程解析**：读 `.eprj3` 文件夹工程的记录流（V3 log document），还原器件
    (`COMPONENT`/`ATTR`)、网表 (`PAD_NET`)、走线 (`POLY`)、板框 (`BOARD`)。
    PCB 域坐标单位是 mil，1mm = 39.3700787mil。

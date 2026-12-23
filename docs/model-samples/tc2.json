@@ -1,0 +1,7 @@
+{
+  "id": "power_trace_width",
+  "desc": "电源网络走线宽度不得小于 20mil，以保证载流能力",
+  "params": {
+    "min_width_mil": 20.0
+  }
+}

@@ -44,7 +44,7 @@ def build_markdown(
     if cli_version:
         s += f"- 客户端：{cli_version}\n"
     s += f"\n## 1. 输入规则（自然语言）\n\n> {rule_text}\n\n"
-    s += f"规则解析来源：`{rule.source}`（DeepSeek / 内置中文解析器）\n\n"
+    s += f"规则解析来源：`{rule.source}`（host=Agent 宿主模型 / deepseek=可选云端 API / builtin=内置中文解析器）\n\n"
     s += "```json\n" + rule.to_json() + "\n```\n\n"
     s += "## 2. 修复前：AI 电气规则审查\n\n" + _table(before)
     for v in before:

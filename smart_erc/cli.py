@@ -15,7 +15,7 @@ from .eprj3 import Project
 from .fixer import apply, dump_commands, plan
 from .model import build_model
 from .report import build_markdown, write, write_json
-from .rules import parse_rule
+from .rules import host_parse, parse_rule
 from .visual import render_svg
 
 
@@ -26,12 +26,26 @@ def _copy_project(root: str, dest: str) -> str:
     return dest
 
 
+def _load_rule(args):
+    """规则来源优先级：宿主模型 JSON > 云端 DeepSeek > 内置中文解析器。"""
+    if getattr(args, "rule_json", None):
+        payload = args.rule_json
+        if os.path.isfile(payload):
+            with open(payload, encoding="utf-8") as f:
+                payload = f.read()
+        rule = host_parse(payload, raw=args.rule)
+        if rule is None:
+            raise ValueError("--rule-json 不是合法的结构化规则 JSON：" + str(payload)[:200])
+        return rule
+    return parse_rule(args.rule)
+
+
 def run(args) -> int:
     root = os.path.abspath(args.project)
     out = os.path.abspath(args.out)
     os.makedirs(out, exist_ok=True)
     rule_text = args.rule
-    rule = parse_rule(rule_text)
+    rule = _load_rule(args)
     print(f"[1/6] 规则解析 [{rule.source}] -> {rule.id} {rule.params}")
 
     proj = Project(root)
@@ -108,7 +122,9 @@ def run(args) -> int:
                f"  --project testcases/{args.case} \\\n"
                f"  --case {args.case} \\\n"
                f"  --rule \"{rule_text}\" \\\n"
-               f"  --out reports/{args.case}")
+               + (f"  --rule-json {args.rule_json} \\\n"
+                  if getattr(args, "rule_json", None) else "")
+               + f"  --out reports/{args.case}")
     md = build_markdown(args.case, proj.rel(proj.index_file), rule_text, rule,
                         before, after, cmds, changes, drc_before, drc_after,
                         cli_version, run_cmd)
@@ -130,6 +146,9 @@ def main(argv=None) -> int:
     r = sub.add_parser("run", help="执行一次完整的审查→修复→复查闭环")
     r.add_argument("--project", required=True, help=".eprj3 工程根目录")
     r.add_argument("--rule", required=True, help="自然语言检查规则")
+    r.add_argument("--rule-json", default=None,
+                   help="Agent 宿主模型翻译出的结构化规则 JSON 字符串或 .json 文件路径；"
+                        "指定后规则解析走宿主模型通道（source=host）")
     r.add_argument("--case", default="case", help="案例名（用于报告目录与标题）")
     r.add_argument("--out", default="reports/case", help="报告输出目录")
     r.add_argument("--cli", default=None, help="lceda-pro 可执行文件完整路径")
