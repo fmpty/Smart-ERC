@@ -1,6 +1,6 @@
 # tc3_crystal_keepout — 修复前后对比报告
 
-- 生成时间：2026-12-23 10:56:38
+- 生成时间：2026-12-23 11:41:35
 - 工程：`TC3_CrystalKeepout.eprj3`
 - 客户端：JLCEDA Pro 4.1.128.eafc08c8 (JLCEDAPro959c9e52)
 

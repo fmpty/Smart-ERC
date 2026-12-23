@@ -1,6 +1,6 @@
 # tc2_power_width — 修复前后对比报告
 
-- 生成时间：2026-12-23 10:55:59
+- 生成时间：2026-12-23 11:40:57
 - 工程：`TC2_PowerWidth.eprj3`
 - 客户端：JLCEDA Pro 4.1.128.eafc08c8 (JLCEDAPro959c9e52)
 
