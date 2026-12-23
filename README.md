@@ -11,6 +11,26 @@ Smart-ERC 用 **AI Agent + 嘉立创EDA专业版 CLI** 填补这段空白：
 
 ---
 
+## 安装步骤
+
+```bash
+# 1) 克隆仓库（无需 pip install，零第三方依赖）
+git clone https://github.com/fmpty/Smart-ERC.git
+cd Smart-ERC
+```
+
+2) 安装并打开[最新版嘉立创EDA专业版**桌面客户端**](https://lceda.cn/page/download)（v4.1.70+，本项目实测于 `JLCEDA Pro 4.1.128.eafc08c8`）。CLI 内置于客户端，无需单独安装；网页版不能替代。
+3) 准备 Python 3.9+（`python --version` 确认）。无需虚拟环境、无需安装任何第三方包。
+4) 确认客户端桥接在线：
+
+```bash
+lceda-pro doctor     # 期望：connected=true, versionMatch=true, resultChannel=true
+```
+
+若找不到 `lceda-pro`，用 `--cli "<可执行文件完整路径>"` 或设置环境变量 `LCEDA_CLI`；实测输出见 `docs/CLI验证记录.md`。无桌面客户端时可跳过第 4 步，直接用 `--no-cli` 离线复现。
+
+---
+
 ## 快速开始
 
 环境：
@@ -59,9 +79,11 @@ python -m smart_erc run --project testcases/tc1_decoupling --case tc1_decoupling
 
 ---
 
-## 验收标准 → 实际结果
+## 各案例预期结果（验收标准）→ 实际结果
 
-| 验收标准（报名时提交） | 本仓库实际结果 | 证据 |
+第一列即报名立项时提交的**各案例预期结果**，第二列为实测结果，第三列为可核验证据：
+
+| 预期结果（报名时提交的验收标准） | 本仓库实际结果 | 证据 |
 |---|---|---|
 | 案例1：C1 离 U1 电源脚 >10mm，应识别并报告「C1违规」，移动至 5mm 内，修复后 DRC 通过 | 识别 `C1` 距 `U1` 电源脚 8（VCC）**600mil = 15.24mm** > 5mm；生成「将 C1 移动至 U1 的 8 电源引脚附近」指令，移至 118.11mil = **3.00mm**；修复后电气违规 0、物理 DRC 0 | `reports/tc1_decoupling/` |
 | 案例2：电源网络走线 6mil，应提示「电流载流不足」并加宽至 20mil | 报告「电源网络 +5V 走线宽度 6mil，电流载流能力不足」；`set_track_width` 加宽至 **20mil**；修复后电气违规 0、物理 DRC 0 | `reports/tc2_power_width/` |
@@ -76,7 +98,7 @@ python -m smart_erc run --project testcases/tc1_decoupling --case tc1_decoupling
 
 ```
 Smart-ERC/
-├── README.md                       # 本文件：运行命令与复现步骤
+├── README.md                       # 本文件：安装步骤、运行命令、各案例预期结果与复现步骤
 ├── agent/SKILL.md                  # Agent / Skill 定义（赛道要求）
 ├── smart_erc/                      # Agent 本体（零第三方依赖）
 │   ├── cli.py                      # 命令行入口：一句话规则跑完整闭环
