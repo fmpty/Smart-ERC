@@ -73,6 +73,9 @@ python -m smart_erc validate --file testcases/tc3_crystal_keepout/pcb/TC3_Crysta
 python -m smart_erc run --project testcases/tc1_decoupling --case tc1_decoupling \
   --rule "检查所有去耦电容是否在芯片电源引脚 5mm 范围内" \
   --rule-json docs/model-samples/tc1.json --out reports/host_model/tc1_decoupling
+
+# 7) 重新生成项目演示视频（可选，仅此脚本需要第三方包，见「项目演示视频」）
+python scripts/make_video.py --out ../Smart-ERC_演示视频.mp4
 ```
 
 `--cli <完整路径>` 可指定 CLI；也可用环境变量 `LCEDA_CLI`。
@@ -112,13 +115,15 @@ Smart-ERC/
 │   └── visual.py                   # 布局证据图（SVG）
 ├── scripts/
 │   ├── gen_testcases.py            # 生成 3 个测试工程
-│   └── run_all.py                  # 一键复现 + 汇总
+│   ├── run_all.py                  # 一键复现 + 汇总
+│   └── make_video.py               # 由真实运行记录渲染生成演示视频
 ├── testcases/                      # ★ 3 个测试工程的原始文件（.eprj3 文件夹工程，纯文本）
 │   ├── tc1_decoupling/
 │   ├── tc2_power_width/
 │   └── tc3_crystal_keepout/
 ├── reports/                        # ★ 修复前后 DRC 报告、证据图、修复后工程
 │   ├── SUMMARY.md
+│   ├── 演示视频运行记录.txt         # 生成视频时真实捕获的 CLI 原始输出，可逐行核对视频画面
 │   ├── tc1_decoupling/  … before.svg / after.svg / report.md / *.json / fixed/
 │   ├── tc2_power_width/ …
 │   ├── tc3_crystal_keepout/ …
@@ -128,7 +133,7 @@ Smart-ERC/
     ├── 目标验收表.md               # ★ 目标验收表（开源交付要求）
     ├── CLI验证记录.md              # ★ 测试 CLI 验证记录（参赛流程第 1 步）
     ├── 模型验证记录.md             # ★ 模型厂商实测运行记录（模型名/版本/样例/预期/命令）
-    ├── 演示视频脚本.md             # 录屏分镜与口播稿
+    ├── 演示视频脚本.md             # 视频分镜、口播稿与发布要求
     ├── model-samples/              # 宿主模型输出的结构化规则 JSON（3 个测试样例）
     └── format-ref/                 # 从 lceda-pro doc format 导出的字段定义
 ```
@@ -185,8 +190,31 @@ TC1/TC2 修复前 DRC 是 0 项；TC3 修复前 DRC 只有 1 类 `Connection Err
 - 修复只做确定性最小改动；需要重新布线的场景输出绕行建议，不擅自大改布局。
 - DeepSeek 为**可选但未实测**的云端 API 通道，不宣称通过验证；已实测通过的是腾讯 Hunyuan Hy
   （WorkBuddy Agent 宿主接入），详见 `docs/模型验证记录.md`。无密钥时内置解析器保证 CI 与离线复现。
-- 项目演示视频需按 `docs/演示视频脚本.md` 录制发布，视频话题/简介须完整保留
-  `#嘉立创EDA AI生态热身赛`。
+- 项目演示视频已由 `scripts/make_video.py` 基于真实运行记录生成；发布时话题/简介须完整保留
+  `#嘉立创EDA AI生态热身赛`，见「项目演示视频」章节。
+
+## 项目演示视频
+
+成品 `Smart-ERC_演示视频.mp4`（4 分 38 秒，1600×900，中文旁白 + 同步字幕）**不入库**；
+按赛事要求上传 B 站 / 小红书 / 抖音后，把链接填入表单「项目演示视频」。
+**发布话题或简介须完整保留 `#嘉立创EDA AI生态热身赛`**（视频画面右上角也已固定展示）。
+
+视频不使用任何 AI 生成画面，而是由 `scripts/make_video.py` 把仓库真实运行产物逐帧渲染成录屏式画面：
+现场执行 `python scripts/run_all.py` 捕获终端标准输出（同时存档为 `reports/演示视频运行记录.txt`），
+加上 `lceda-pro doctor`、`parse-rule` 的真实输出、`reports/` 下的 DRC 报告、修复指令与
+`before.svg` / `after.svg` 证据图，配中文 TTS 旁白与滚动字幕。评委可对照运行记录逐行核对视频里的终端内容。
+
+重新生成（**仅此脚本**需要第三方包，Agent 本体仍是零第三方依赖）：
+
+```bash
+pip install pillow imageio-ffmpeg edge-tts
+python scripts/make_video.py --out ../Smart-ERC_演示视频.mp4
+# 网络不可用：--no-tts 生成无声字幕版；已有运行记录：--skip-capture 跳过重跑 CLI 链路
+```
+
+分镜、口播文案与赛事要求覆盖点见 `docs/演示视频脚本.md`。
+
+---
 
 ## 合规与验证材料
 
@@ -197,6 +225,7 @@ TC1/TC2 修复前 DRC 是 0 项；TC3 修复前 DRC 只有 1 类 `Connection Err
 | 至少 3 个可运行测试案例 + 复现命令 | `testcases/`、`scripts/run_all.py`、本文件快速开始 |
 | 至少验证一家模型厂商，附模型名/版本/样例/预期/命令 | `docs/模型验证记录.md`、`docs/model-samples/`、`reports/host_model/run_log.txt` |
 | 统一参赛话题 | 本文件顶部 `#嘉立创EDA AI生态热身赛`（视频话题/简介同样须保留） |
+| 项目演示视频（真实操作过程、条件变化/异常、完成情况与限制） | `scripts/make_video.py`、`reports/演示视频运行记录.txt`、`docs/演示视频脚本.md` |
 | 立项目标完成情况简述 | `docs/立项目标完成情况简述.md` |
 
 ## 许可
