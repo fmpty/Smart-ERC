@@ -1,6 +1,6 @@
 # tc2_power_width — 修复前后对比报告
 
-- 生成时间：2026-12-23 10:12:27
+- 生成时间：2026-12-23 10:55:59
 - 工程：`TC2_PowerWidth.eprj3`
 - 客户端：JLCEDA Pro 4.1.128.eafc08c8 (JLCEDAPro959c9e52)
 
@@ -8,7 +8,7 @@
 
 > 检查电源网络走线宽度是否满足载流要求，最小 20mil
 
-规则解析来源：`builtin`（DeepSeek / 内置中文解析器）
+规则解析来源：`builtin`（host=Agent 宿主模型 / deepseek=可选云端 API / builtin=内置中文解析器）
 
 ```json
 {

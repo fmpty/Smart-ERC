@@ -1,6 +1,6 @@
 # tc1_decoupling — 修复前后对比报告
 
-- 生成时间：2026-12-23 10:11:52
+- 生成时间：2026-12-23 10:55:21
 - 工程：`TC1_Decoupling.eprj3`
 - 客户端：JLCEDA Pro 4.1.128.eafc08c8 (JLCEDAPro959c9e52)
 
@@ -8,7 +8,7 @@
 
 > 检查所有去耦电容是否在芯片电源引脚 5mm 范围内
 
-规则解析来源：`builtin`（DeepSeek / 内置中文解析器）
+规则解析来源：`builtin`（host=Agent 宿主模型 / deepseek=可选云端 API / builtin=内置中文解析器）
 
 ```json
 {

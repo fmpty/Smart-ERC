@@ -1,6 +1,6 @@
 # tc3_crystal_keepout — 修复前后对比报告
 
-- 生成时间：2026-12-23 10:13:08
+- 生成时间：2026-12-23 10:56:38
 - 工程：`TC3_CrystalKeepout.eprj3`
 - 客户端：JLCEDA Pro 4.1.128.eafc08c8 (JLCEDAPro959c9e52)
 
@@ -8,7 +8,7 @@
 
 > 检查晶振下方禁止走线，禁布区 5mm
 
-规则解析来源：`builtin`（DeepSeek / 内置中文解析器）
+规则解析来源：`builtin`（host=Agent 宿主模型 / deepseek=可选云端 API / builtin=内置中文解析器）
 
 ```json
 {
