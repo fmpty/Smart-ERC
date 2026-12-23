@@ -1,0 +1,93 @@
+### lceda-pro doctor
+
+{"ok":true,"value":{"endpoint":"JLCEDAPro959c9e52","connected":true,"bridgeVersion":"4.1.128.eafc08c8","versionMatch":true,"resultChannel":true},"logs":[],"durationMs":114}
+
+### parse-rule
+{
+  "id": "decoupling_distance",
+  "desc": "去耦电容到芯片电源引脚的距离",
+  "params": {
+    "max_distance_mm": 5.0,
+    "max_distance_mil": 196.85
+  },
+  "source": "builtin",
+  "raw": "检查所有去耦电容是否在芯片电源引脚 5mm 范围内"
+}
+
+### python scripts/run_all.py
+
+====================================================================
+案例 tc1_decoupling：检查所有去耦电容是否在芯片电源引脚 5mm 范围内
+====================================================================
+[1/6] 规则解析 [builtin] -> decoupling_distance {'max_distance_mm': 5.0, 'max_distance_mil': 196.85}
+[2/6] 工程解析：2 器件 / 0 走线 / 2 网络 / PCB uuid=c1a1000000000001
+[3/6] 电气规则审查：1 项违规
+   - [C1] 去耦电容 C1 距芯片 U1 电源脚 8（VCC）过远，超出 5.00mm 范围 （实测 600.00 mil，限值 196.85 mil）
+[4/6] 生成 1 条修复指令
+   * 将 C1 移动至 U1 的 8 电源引脚附近（3.00mm）
+[5/6] 修复后复查：0 项电气违规
+       format validate (原始)：error=0, warning=0
+       format validate (修复后)：error=0, warning=0
+[6/6] CLI 物理 DRC：修复前 0 类 / 修复后 0 类
+
+结论：验证闭环通过 ✅
+报告：F:\tmp\ai 画板\Smart-ERC\reports\tc1_decoupling\report.md
+
+====================================================================
+案例 tc2_power_width：检查电源网络走线宽度是否满足载流要求，最小 20mil
+====================================================================
+[1/6] 规则解析 [builtin] -> power_trace_width {'min_width_mil': 20.0}
+[2/6] 工程解析：2 器件 / 1 走线 / 2 网络 / PCB uuid=c2a1000000000001
+[3/6] 电气规则审查：1 项违规
+   - [+5V] 电源网络 +5V 走线宽度 6mil，电流载流能力不足 （实测 6.00 mil，限值 20.00 mil）
+[4/6] 生成 1 条修复指令
+   * 将 +5V 走线由 6mil 加宽至 20mil
+[5/6] 修复后复查：0 项电气违规
+       format validate (原始)：error=0, warning=0
+       format validate (修复后)：error=0, warning=0
+[6/6] CLI 物理 DRC：修复前 0 类 / 修复后 0 类
+
+结论：验证闭环通过 ✅
+报告：F:\tmp\ai 画板\Smart-ERC\reports\tc2_power_width\report.md
+
+====================================================================
+案例 tc3_crystal_keepout：检查晶振下方禁止走线，禁布区 5mm
+====================================================================
+[1/6] 规则解析 [builtin] -> crystal_keepout {'keepout_mm': 5.0, 'keepout_mil': 196.9}
+[2/6] 工程解析：2 器件 / 1 走线 / 4 网络 / PCB uuid=c3a1000000000001
+[3/6] 电气规则审查：1 项违规
+   - [Y1/CLK] 晶振 Y1 下方禁布区有信号线 CLK 穿过 （实测 196.90 mil，限值 196.90 mil）
+[4/6] 生成 1 条修复指令
+   * 移除穿过 Y1 禁布区的 CLK 走线
+[5/6] 修复后复查：0 项电气违规
+       format validate (原始)：error=0, warning=0
+       format validate (修复后)：error=0, warning=1
+[6/6] CLI 物理 DRC：修复前 1 类 / 修复后 0 类
+
+结论：验证闭环通过 ✅
+报告：F:\tmp\ai 画板\Smart-ERC\reports\tc3_crystal_keepout\report.md
+
+# 验收汇总
+
+| 案例 | 验收标准 | 电气违规 前→后 | CLI DRC 前→后 | 修复指令 | 结论 |
+|---|---|---|---|---|---|
+| tc1_decoupling | 识别 C1 违规并移动至 5mm 内 | 1 → 0 | 0 → 0 | 1 | 通过 ✅ |
+| tc2_power_width | 提示电流载流不足并加宽至 20mil | 1 → 0 | 0 → 0 | 1 | 通过 ✅ |
+| tc3_crystal_keepout | 识别并移除禁布区内的 CLK 走线 | 1 → 0 | 1 → 0 | 1 | 通过 ✅ |
+
+运行模式：`完整闭环（嘉立创EDA CLI DRC）`
+
+每个案例的完整证据见对应目录：`report.md`、`violations_before.json`、`violations_after.json`、`drc_before.json`、`drc_after.json`、`fix_commands.json`、`before.svg` / `after.svg` 证据图、`fixed/` 修复后工程。
+
+汇总报告：F:\tmp\ai 画板\Smart-ERC\reports\SUMMARY.md
+
+### git log --oneline
+3cd5b8a README 补齐赛事要求的安装步骤与「各案例预期结果」表述
+3d84f64 按新版报告模板重新生成 3 案例完整 CLI 闭环报告
+f2a8fd1 补齐赛事合规材料：统一参赛话题、目标验收表、CLI 验证记录；修正模型厂商实测表述
+000039f 补充模型厂商实测运行记录与宿主通道 3 案例完整证据
+5c17c49 新增 Agent 宿主模型通道：--rule-json 接入宿主翻译的结构化规则，报告标注规则来源
+38c489f 补充演示视频录屏脚本
+eed7c29 压缩立项目标完成情况简述至表单字数上限内
+49f4bc4 规范 LF 行尾、排除临时探针目录
+98ddc69 Smart-ERC: AI 电气规则审查与修复 Agent（3 个验收案例闭环）
