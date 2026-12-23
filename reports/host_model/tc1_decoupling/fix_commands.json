@@ -1,0 +1,13 @@
+[
+  {
+    "op": "move_component",
+    "target": "C1",
+    "params": {
+      "x": 218.11,
+      "y": 0.0,
+      "expected_distance_mil": 118.11
+    },
+    "natural_language": "将 C1 移动至 U1 的 8 电源引脚附近（3.00mm）",
+    "reason": "去耦电容 C1 距芯片 U1 电源脚 8（VCC）过远，超出 5.00mm 范围"
+  }
+]

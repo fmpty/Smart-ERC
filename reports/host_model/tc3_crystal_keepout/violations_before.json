@@ -1,0 +1,98 @@
+{
+  "case": "tc3_crystal_keepout",
+  "rule": "{\n  \"id\": \"crystal_keepout\",\n  \"desc\": \"晶振下方 5mm 禁布区内禁止信号走线穿过\",\n  \"params\": {\n    \"keepout_mm\": 5.0,\n    \"keepout_mil\": 196.9\n  },\n  \"source\": \"host\",\n  \"raw\": \"检查晶振下方禁止走线，禁布区 5mm\"\n}",
+  "violations": [
+    {
+      "rule": "crystal_keepout",
+      "target": "Y1/CLK",
+      "message": "晶振 Y1 下方禁布区有信号线 CLK 穿过",
+      "metric": 196.9,
+      "limit": 196.9,
+      "unit": "mil",
+      "evidence": {
+        "crystal": "Y1",
+        "crystal_xy_mil": [
+          0.0,
+          0.0
+        ],
+        "keepout_rect_mil": [
+          -196.9,
+          -196.9,
+          196.9,
+          196.9
+        ],
+        "keepout_mm": 5.001,
+        "track_id": "b1000000000001",
+        "net": "CLK",
+        "track_points": [
+          [
+            -600.0,
+            0.0
+          ],
+          [
+            600.0,
+            0.0
+          ]
+        ]
+      },
+      "suggestion": "移除穿过 Y1 禁布区的 CLK 走线，或改由禁布区外绕行（建议从 y=296.9 上方绕行）"
+    }
+  ],
+  "components": [
+    {
+      "designator": "Y1",
+      "x": 0.0,
+      "y": 0.0,
+      "pads": [
+        {
+          "num": "1",
+          "net": "XIN",
+          "x": -60.0,
+          "y": 0.0
+        },
+        {
+          "num": "2",
+          "net": "XOUT",
+          "x": 60.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "designator": "U1",
+      "x": 600.0,
+      "y": 600.0,
+      "pads": [
+        {
+          "num": "8",
+          "net": "VCC",
+          "x": 700.0,
+          "y": 600.0
+        },
+        {
+          "num": "4",
+          "net": "GND",
+          "x": 500.0,
+          "y": 600.0
+        }
+      ]
+    }
+  ],
+  "tracks": [
+    {
+      "id": "b1000000000001",
+      "net": "CLK",
+      "width": 10.0,
+      "points": [
+        [
+          -600.0,
+          0.0
+        ],
+        [
+          600.0,
+          0.0
+        ]
+      ]
+    }
+  ]
+}

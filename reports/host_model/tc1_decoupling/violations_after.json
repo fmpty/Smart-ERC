@@ -1,0 +1,7 @@
+{
+  "case": "tc1_decoupling",
+  "violations": [],
+  "changes": [
+    "MOVE C1 → (218.11, 0.0) mil"
+  ]
+}

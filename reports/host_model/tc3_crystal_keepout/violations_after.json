@@ -1,0 +1,7 @@
+{
+  "case": "tc3_crystal_keepout",
+  "violations": [],
+  "changes": [
+    "DELETE track b1000000000001 (CLK)"
+  ]
+}

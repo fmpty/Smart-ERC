@@ -1,0 +1,7 @@
+{
+  "case": "tc2_power_width",
+  "violations": [],
+  "changes": [
+    "WIDTH +5V 6 → 20.0 mil"
+  ]
+}

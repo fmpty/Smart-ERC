@@ -1,0 +1,103 @@
+WorkBuddy 宿主模型通道实测 2026-12-23 10:45:43 +0800
+python -m smart_erc run --rule-json docs/model-samples/tcN.json
+
+===== CASE tc1_decoupling =====
+$ python -m smart_erc run --project testcases/tc1_decoupling --case tc1_decoupling --rule "检查所有去耦电容是否在芯片电源引脚 5mm 范围内" --rule-json docs/model-samples/tc1.json --out reports/host_model/tc1_decoupling
+[6/6] CLI 不可用，进入离线复现模式：REQUEST_TIMEOUT: invoke timed out after 179750ms (budget 180000ms; gave up waiting; the code may still be running in the render, and its result will be discarded)
+[1/6] 规则解析 [host] -> decoupling_distance {'max_distance_mm': 5.0, 'max_distance_mil': 196.85}
+[2/6] 工程解析：2 器件 / 0 走线 / 2 网络 / PCB uuid=c1a1000000000001
+[3/6] 电气规则审查：1 项违规
+   - [C1] 去耦电容 C1 距芯片 U1 电源脚 8（VCC）过远，超出 5.00mm 范围 （实测 600.00 mil，限值 196.85 mil）
+[4/6] 生成 1 条修复指令
+   * 将 C1 移动至 U1 的 8 电源引脚附近（3.00mm）
+[5/6] 修复后复查：0 项电气违规
+       format validate (原始)：error=0, warning=0
+       format validate (修复后)：error=0, warning=0
+
+结论：验证闭环通过 ✅
+报告：F:\tmp\ai 画板\Smart-ERC\reports\host_model\tc1_decoupling\report.md
+[exit=0]
+
+===== CASE tc2_power_width =====
+$ python -m smart_erc run --project testcases/tc2_power_width --case tc2_power_width --rule "检查电源网络走线宽度是否满足载流要求，最小 20mil" --rule-json docs/model-samples/tc2.json --out reports/host_model/tc2_power_width
+[1/6] 规则解析 [host] -> power_trace_width {'min_width_mil': 20.0}
+[2/6] 工程解析：2 器件 / 1 走线 / 2 网络 / PCB uuid=c2a1000000000001
+[3/6] 电气规则审查：1 项违规
+   - [+5V] 电源网络 +5V 走线宽度 6mil，电流载流能力不足 （实测 6.00 mil，限值 20.00 mil）
+[4/6] 生成 1 条修复指令
+   * 将 +5V 走线由 6mil 加宽至 20mil
+[5/6] 修复后复查：0 项电气违规
+       format validate (原始)：error=0, warning=0
+       format validate (修复后)：error=0, warning=0
+[6/6] CLI 物理 DRC：修复前 0 类 / 修复后 0 类
+
+结论：验证闭环通过 ✅
+报告：F:\tmp\ai 画板\Smart-ERC\reports\host_model\tc2_power_width\report.md
+[exit=0]
+
+===== CASE tc3_crystal_keepout =====
+$ python -m smart_erc run --project testcases/tc3_crystal_keepout --case tc3_crystal_keepout --rule "检查晶振下方禁止走线，禁布区 5mm" --rule-json docs/model-samples/tc3.json --out reports/host_model/tc3_crystal_keepout
+[1/6] 规则解析 [host] -> crystal_keepout {'keepout_mm': 5.0, 'keepout_mil': 196.9}
+[2/6] 工程解析：2 器件 / 1 走线 / 4 网络 / PCB uuid=c3a1000000000001
+[3/6] 电气规则审查：1 项违规
+   - [Y1/CLK] 晶振 Y1 下方禁布区有信号线 CLK 穿过 （实测 196.90 mil，限值 196.90 mil）
+[4/6] 生成 1 条修复指令
+   * 移除穿过 Y1 禁布区的 CLK 走线
+[5/6] 修复后复查：0 项电气违规
+       format validate (原始)：error=0, warning=0
+       format validate (修复后)：error=0, warning=1
+[6/6] CLI 物理 DRC：修复前 1 类 / 修复后 0 类
+
+结论：验证闭环通过 ✅
+报告：F:\tmp\ai 画板\Smart-ERC\reports\host_model\tc3_crystal_keepout\report.md
+[exit=0]
+
+===== 与内置解析器一致性对比 =====
+--- tc1 builtin:
+{
+  "id": "decoupling_distance",
+  "desc": "去耦电容到芯片电源引脚的距离",
+  "params": {
+    "max_distance_mm": 5.0,
+    "max_distance_mil": 196.85
+  },
+  "source": "builtin",
+  "raw": "检查所有去耦电容是否在芯片电源引脚 5mm 范围内"
+}
+--- tc2 builtin:
+{
+  "id": "power_trace_width",
+  "desc": "电源网络走线宽度的载流能力",
+  "params": {
+    "min_width_mil": 20.0
+  },
+  "source": "builtin",
+  "raw": "检查电源网络走线宽度是否满足载流要求，最小 20mil"
+}
+--- tc3 builtin:
+{
+  "id": "crystal_keepout",
+  "desc": "晶振下方禁止走线（禁布区）",
+  "params": {
+    "keepout_mm": 5.0,
+    "keepout_mil": 196.9
+  },
+  "source": "builtin",
+  "raw": "检查晶振下方禁止走线，禁布区 5mm"
+}
+
+===== TC1 重跑（首次 invoke 超时，复测） 10:50:57 =====
+[1/6] 规则解析 [host] -> decoupling_distance {'max_distance_mm': 5.0, 'max_distance_mil': 196.85}
+[2/6] 工程解析：2 器件 / 0 走线 / 2 网络 / PCB uuid=c1a1000000000001
+[3/6] 电气规则审查：1 项违规
+   - [C1] 去耦电容 C1 距芯片 U1 电源脚 8（VCC）过远，超出 5.00mm 范围 （实测 600.00 mil，限值 196.85 mil）
+[4/6] 生成 1 条修复指令
+   * 将 C1 移动至 U1 的 8 电源引脚附近（3.00mm）
+[5/6] 修复后复查：0 项电气违规
+       format validate (原始)：error=0, warning=0
+       format validate (修复后)：error=0, warning=0
+[6/6] CLI 物理 DRC：修复前 0 类 / 修复后 0 类
+
+结论：验证闭环通过 ✅
+报告：F:\tmp\ai 画板\Smart-ERC\reports\host_model\tc1_decoupling\report.md
+[exit=0]

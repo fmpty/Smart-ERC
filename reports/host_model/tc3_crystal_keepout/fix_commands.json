@@ -1,0 +1,12 @@
+[
+  {
+    "op": "delete_track",
+    "target": "b1000000000001",
+    "params": {
+      "net": "CLK",
+      "crystal": "Y1"
+    },
+    "natural_language": "移除穿过 Y1 禁布区的 CLK 走线",
+    "reason": "晶振 Y1 下方禁布区有信号线 CLK 穿过"
+  }
+]
