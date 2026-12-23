@@ -1,0 +1,72 @@
+{
+  "case": "tc1_decoupling",
+  "rule": "{\n  \"id\": \"decoupling_distance\",\n  \"desc\": \"去耦电容到芯片电源引脚的距离\",\n  \"params\": {\n    \"max_distance_mm\": 5.0,\n    \"max_distance_mil\": 196.85\n  },\n  \"source\": \"builtin\",\n  \"raw\": \"检查所有去耦电容是否在芯片电源引脚 5mm 范围内\"\n}",
+  "violations": [
+    {
+      "rule": "decoupling_distance",
+      "target": "C1",
+      "message": "去耦电容 C1 距芯片 U1 电源脚 8（VCC）过远，超出 5.00mm 范围",
+      "metric": 600.0,
+      "limit": 196.85,
+      "unit": "mil",
+      "evidence": {
+        "capacitor": "C1",
+        "capacitor_xy_mil": [
+          700.0,
+          0.0
+        ],
+        "ic": "U1",
+        "power_net": "VCC",
+        "power_pad": "8",
+        "power_pad_xy_mil": [
+          100.0,
+          0.0
+        ],
+        "distance_mil": 600.0,
+        "distance_mm": 15.24
+      },
+      "suggestion": "将 C1 移动至 U1 的 8 电源引脚附近（5.00mm 内）"
+    }
+  ],
+  "components": [
+    {
+      "designator": "U1",
+      "x": 0.0,
+      "y": 0.0,
+      "pads": [
+        {
+          "num": "8",
+          "net": "VCC",
+          "x": 100.0,
+          "y": 0.0
+        },
+        {
+          "num": "4",
+          "net": "GND",
+          "x": -100.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "designator": "C1",
+      "x": 700.0,
+      "y": 0.0,
+      "pads": [
+        {
+          "num": "1",
+          "net": "VCC",
+          "x": 680.0,
+          "y": 0.0
+        },
+        {
+          "num": "2",
+          "net": "GND",
+          "x": 720.0,
+          "y": 0.0
+        }
+      ]
+    }
+  ],
+  "tracks": []
+}

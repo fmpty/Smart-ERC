@@ -1,0 +1,71 @@
+{
+  "mode": "cli",
+  "violations": [
+    {
+      "name": "Connection Error",
+      "list": [
+        {
+          "name": "CLK",
+          "list": [
+            {
+              "visible": true,
+              "errorType": "Connection Error",
+              "errorObjType": "Line",
+              "ruleName": "Common",
+              "obj1": {
+                "typeName": "Line",
+                "suffix": "(CLK): e0"
+              },
+              "isFree": true,
+              "net": "CLK",
+              "explanation": {
+                "str": "{obj1} is a free line",
+                "param": {
+                  "obj1": "Object 1",
+                  "type": "ConnectError"
+                },
+                "errData": {
+                  "globalIndex": "err0",
+                  "position": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "name": "Common",
+                  "obj1": "b1000000000001",
+                  "obj1Type": "Line",
+                  "net": "CLK",
+                  "isFree": true,
+                  "layerIds": [
+                    1
+                  ],
+                  "errorType": "No Connection",
+                  "obj1Suffix": "(CLK): e0"
+                }
+              },
+              "objs": [
+                "b1000000000001"
+              ],
+              "globalIndex": "err0",
+              "pos": {
+                "x": 0,
+                "y": 0
+              },
+              "parentId": "DRCTab|_|Errors|_|Connection Error|_|CLK"
+            }
+          ],
+          "doNotTranslate": true,
+          "count": 1,
+          "title": "CLK (1)",
+          "visible": true
+        }
+      ],
+      "visible": true,
+      "count": 1,
+      "title": [
+        "Connection Error",
+        "(1)"
+      ]
+    }
+  ],
+  "error": ""
+}

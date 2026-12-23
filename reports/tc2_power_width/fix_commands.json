@@ -1,0 +1,12 @@
+[
+  {
+    "op": "set_track_width",
+    "target": "+5V",
+    "params": {
+      "track_id": "b1000000000001",
+      "width": 20.0
+    },
+    "natural_language": "将 +5V 走线由 6mil 加宽至 20mil",
+    "reason": "电源网络 +5V 走线宽度 6mil，电流载流能力不足"
+  }
+]
